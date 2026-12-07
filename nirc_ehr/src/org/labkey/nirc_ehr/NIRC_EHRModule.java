@@ -53,6 +53,7 @@ import org.labkey.nirc_ehr.demographics.NecropsyStatusDemographicsProvider;
 import org.labkey.nirc_ehr.demographics.ProtocolAssignmentDemographicsProvider;
 import org.labkey.nirc_ehr.history.*;
 import org.labkey.nirc_ehr.notification.NIRCClinicalMoveNotification;
+import org.labkey.nirc_ehr.notification.NIRCDataValidationNotification;
 import org.labkey.nirc_ehr.notification.NIRCDeathNotification;
 import org.labkey.nirc_ehr.notification.NIRCPregnancyOutcomeNotification;
 import org.labkey.nirc_ehr.notification.NIRCProcedureOverdueNotification;
@@ -186,6 +187,7 @@ public class NIRC_EHRModule extends ExtendedSimpleModule
         NotificationService.get().registerNotification(new NIRCClinicalMoveNotification(this));
         NotificationService.get().registerNotification(new NIRCProcedureOverdueNotification(this));
         NotificationService.get().registerNotification(new NIRCPregnancyOutcomeNotification(this));
+        NotificationService.get().registerNotification(new NIRCDataValidationNotification(this));
 
         EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Printable Necropsy Report", this, DetailsURL.fromString("/nirc_ehr-necropsy.view"), "Pathology");
         EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Acquisition Report", this, DetailsURL.fromString("/nirc_ehr-acquisitionReport.view"), "Population Overview");
