@@ -116,6 +116,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
     private static final String NIRC_FULL_SUBMITTER_VET_TECH = "vet_tech_fs@nirctest.com";
     private static final String NIRC_FULL_SUBMITTER_VET = "vet_fs@nirctest.com";
     private static final String NIRC_VET_NAME = "vet fs";
+    private static final String NIRC_INACTIVE_PERFORMER = "inactive_performer@nirctest.com";
 
     private static final String deadAnimalId = "D5454";
     private static final String departedAnimalId = "H6767";
@@ -146,6 +147,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
     private static final String caseCloseAnimalId = "TESTCASECLOSE9292";
     private static final String caseRoundsAnimalId = "TESTCASEROUNDS9393";
     private static final String caseRoundTripAnimalId = "TESTCASETRIP9494";
+    private static final String performedByAnimalId = "TESTPERFBY9595";
 
     private final String[] weightFields = {"Id", "date", "enddate", "project", "weight", FIELD_QCSTATELABEL, FIELD_OBJECTID, FIELD_LSID, "_recordid", "performedby"};
     private final Object[] weightData1 = {getExpectedAnimalIDCasing("TESTSUBJECT1"), EHRClientAPIHelper.DATE_SUBSTITUTION, null, null, "12", EHRQCState.IN_PROGRESS.label, null, null, "_recordID", 1004};
@@ -1951,6 +1953,36 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
     public void testQuickSearch()
     {
         //TODO: Implement this test once Quick Search is customized for NIRC
+    }
+
+    @Test
+    public void testPerformedByResolvesInactiveUser() throws Exception
+    {
+        _userHelper.deleteUsers(false, NIRC_INACTIVE_PERFORMER);
+        createUser(NIRC_INACTIVE_PERFORMER, "EHR Basic Submitters", null);
+        int performerId = _userHelper.getUserIdStrict(NIRC_INACTIVE_PERFORMER);
+
+        provisionTestSubject(performedByAnimalId, CAGES[2], new Date());
+        getApiHelper().deleteAllRecords("study", "Weight", new Filter("Id", performedByAnimalId));
+        getApiHelper().doSaveRows(DATA_ADMIN.getEmail(), getApiHelper().prepareInsertCommand("study", "Weight", "lsid",
+                new String[]{"Id", "date", "weight", "QCStateLabel", "performedby"},
+                new Object[][]{{performedByAnimalId, new Date(), 10.5, EHRQCState.COMPLETED.label, performerId}}), getExtraContext());
+
+        Object displayName = getWeightPerformedByDisplayName();
+        Assert.assertNotNull("Performed By did not resolve for an active user", displayName);
+
+        _userHelper.deactivateUsers(performerId);
+        assertEquals("Performed By did not resolve after the user was deactivated", displayName, getWeightPerformedByDisplayName());
+
+        _userHelper.deleteUsers(false, NIRC_INACTIVE_PERFORMER);
+    }
+
+    private @Nullable Object getWeightPerformedByDisplayName()
+    {
+        List<Map<String, Object>> rows = executeSelectRowCommand("study", "Weight", ContainerFilter.Current, "/" + getContainerPath(),
+                List.of(new Filter("Id", performedByAnimalId)), List.of("performedby/DisplayName")).getRows();
+        assertEquals("Weight rows for " + performedByAnimalId, 1, rows.size());
+        return rows.getFirst().get("performedby/DisplayName");
     }
 
     public void addUsersAndPermissions()
