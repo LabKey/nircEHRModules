@@ -38,6 +38,7 @@ import org.labkey.api.data.TableSelector;
 import org.labkey.api.ehr.EHRDemographicsService;
 import org.labkey.api.ehr.EHRService;
 import org.labkey.api.ehr.security.EHRVeterinarianPermission;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.ldk.notification.NotificationService;
 import org.labkey.api.query.BatchValidationException;
 import org.labkey.api.query.DuplicateKeyException;
@@ -49,12 +50,12 @@ import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
 import org.labkey.api.security.UserManager;
 import org.labkey.api.security.UserPrincipal;
-import org.labkey.api.settings.AppProps;
 import org.labkey.api.settings.LookAndFeelProperties;
 import org.labkey.api.study.StudyService;
 import org.labkey.api.util.GUID;
 import org.labkey.api.util.JobRunner;
 import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 import org.labkey.nirc_ehr.NIRCOrchardFileGenerator;
 import org.labkey.nirc_ehr.NIRC_EHRManager;
 import org.labkey.nirc_ehr.dataentry.form.NIRCClinicalObservationsFormType;
@@ -514,11 +515,8 @@ public class NIRC_EHRTriggerHelper
                         appendAnimalDetails(html, animalId, container);
 
                         //append link to Necropsy form
-                        String url = AppProps.getInstance().getBaseServerUrl() + AppProps.getInstance().getContextPath() + "/ehr" +
-                                container.getPath() + "/dataEntryForm.view?formType=Necropsy&taskid=" + taskId.get();
-                        html.append("<a href='").append(PageFlowUtil.filter(url)).append("'>");
-
-                        html.append("Click here to record Necropsy</a><br>");
+                        ActionURL url = new ActionURL("ehr", "dataEntryForm", container).addParameter("formType", "Necropsy").addParameter("taskid", taskId.get());
+                        html.append(EmailLinks.link("Click here to record Necropsy", url)).append("<br>");
 
                         // send Death Notification
                         _log.debug("NIRC Death notification job sending email for animal {} in container {}", animalId, container.getPath());
@@ -537,8 +535,6 @@ public class NIRC_EHRTriggerHelper
 
     private void appendAnimalDetails(StringBuilder html, String id, final Container container)
     {
-        String url = AppProps.getInstance().getBaseServerUrl() + AppProps.getInstance().getContextPath() + "/ehr" + container.getPath() + "/participantView.view?participantId=" + id;
-
         String tdFieldStyle = "\"border: 1px solid #000000;padding:5px;background-color:lightgray\"";
         String tdValueStyle = "\"border: 1px solid #000000;padding:5px;\"";
 
@@ -564,8 +560,8 @@ public class NIRC_EHRTriggerHelper
         html.append("<tr><td style=").append(tdFieldStyle).append(">").append("Protocol").append("</td>").append("<td style=").append(tdValueStyle).append(">").append(PageFlowUtil.filter(getProtocol(id))).append("</td></tr>");
         html.append("</table>");
         html.append("<br>");
-        html.append("<a href='").append(url).append("'>");
-        html.append("Click here to view this animal's clinical details</a><br>");
+        ActionURL url = new ActionURL("ehr", "participantView", container).addParameter("participantId", id);
+        html.append(EmailLinks.link("Click here to view this animal's clinical details", url)).append("<br>");
     }
 
     private String getProject(String id)

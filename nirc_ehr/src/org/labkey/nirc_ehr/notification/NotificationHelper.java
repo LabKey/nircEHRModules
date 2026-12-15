@@ -17,9 +17,10 @@ package org.labkey.nirc_ehr.notification;
 
 import jakarta.annotation.Nullable;
 import org.labkey.api.data.Container;
-import org.labkey.api.settings.AppProps;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.settings.LookAndFeelProperties;
 import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -36,15 +37,10 @@ public class NotificationHelper
             formattedValue = value;
         }
 
-        if (isId)
+        if (isId && null != value)
         {
-            String idLink = AppProps.getInstance().getBaseServerUrl() +
-                    AppProps.getInstance().getContextPath() +
-                    c.getPath() +
-                    "/ehr-participantView.view?participantId=" + formattedValue +
-                    "&inputType:singleSubject&showReport:0&activeReport:snapshot";
-
-            formattedValue = "<a href=\"" + idLink + "\">" + formattedValue + "</a>";
+            ActionURL idUrl = new ActionURL("ehr", "participantView", c).addParameter("participantId", value);
+            formattedValue = EmailLinks.link(value, idUrl).toString();
         }
 
         if (isHeader)
