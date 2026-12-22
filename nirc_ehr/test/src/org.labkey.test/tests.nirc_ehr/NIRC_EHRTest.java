@@ -828,9 +828,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         openDataEntryForm("Clinical Cases");
 
         //Fill out Clinical Case section with Id, Date, Open Remark
-        Ext4FieldRef problem = _helper.getExt4FieldForFormSection("Clinical Case", "Problem Area");
-        problem.clickTrigger();
-        problem.setValue("General abnormality");
+        setBoundFieldValue("Clinical Case", "Problem Area", "General abnormality");
         _helper.setDataEntryField("openRemark", "Clinical Case WorkFlow - Test");
         _helper.setDataEntryField("plan", "Case plan - Test");
         setBoundFieldValue("Clinical Case", "Open Date", LocalDateTime.now().minusDays(1).format(_dateFormat));
@@ -913,7 +911,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         activeClinicalCases.link(0, "caseCheck").click();
         switchToWindow(2);
 
-        waitForText(animalId);
+        waitForText(WAIT_FOR_PAGE, animalId);
         waitForValidationToClear("Id is required");
         setBoundFieldValue("Clinical Remarks", "Subjective", "Closing the case");
         waitForValidationToClear("Subjective: WARN: Must enter at least one comment");
@@ -1307,7 +1305,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
     private void openCaseUpdate(String caseId, String animalId)
     {
         beginAt(getCaseUpdateHref(caseId));
-        waitForText(animalId);
+        waitForText(WAIT_FOR_PAGE, animalId);
         waitForValidationToClear("Id is required");
     }
 
@@ -1715,9 +1713,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
     private void fillClinicalCase(String animalId)
     {
         openDataEntryForm("Clinical Cases");
-        Ext4FieldRef problem = _helper.getExt4FieldForFormSection("Clinical Case", "Problem Area");
-        problem.clickTrigger();
-        problem.setValue("General abnormality");
+        setBoundFieldValue("Clinical Case", "Problem Area", "General abnormality");
         _helper.setDataEntryField("openRemark", "Clinical Case for " + animalId);
         _helper.setDataEntryField("plan", "Case plan for " + animalId);
         setBoundFieldValue("Clinical Case", "Open Date", LocalDateTime.now().minusDays(1).format(_dateFormat));
@@ -2195,9 +2191,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         openDataEntryForm("Clinical Cases");
 
         //Fill out Clinical Case section with Id, Date, Open Remark
-        Ext4FieldRef problem = _helper.getExt4FieldForFormSection("Clinical Case", "Problem Area");
-        problem.clickTrigger();
-        problem.setValue("Circulatory abnormality");
+        setBoundFieldValue("Clinical Case", "Problem Area", "Circulatory abnormality");
         click(Locator.textarea("openRemark"));
         setFormElement(Locator.textarea("openRemark"), "Clinical Case WorkFlow - Test");
         click(Locator.textarea("plan"));
@@ -2275,7 +2269,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         switchToWindow(2);
 
         //Fill out Close Date
-        waitForText(animalId);
+        waitForText(WAIT_FOR_PAGE, animalId);
         waitForValidationToClear("Id is required");
         setBoundFieldValue("Clinical Remarks", "Subjective", "Closing the case");
         waitForValidationToClear("Subjective: WARN: Must enter at least one comment");
@@ -2350,10 +2344,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         log("Adding behavioral case for " + animalId1);
         openDataEntryForm("Behavioral Cases");
         waitForText("The field: Id is required");
-        Ext4FieldRef problem = _helper.getExt4FieldForFormSection("Behavior Case", "Problem Area");
-        problem.clickTrigger();
-        problem.setValue("Behavioral");
-        _helper.setDataEntryField("problemCategory", "Behavioral");
+        setBoundFieldValue("Behavior Case", "Problem Area", "Behavioral");
         setBoundFieldValue("Behavior Assessment", "Remark", "Behavioral case remarks");
         setBoundFieldValue("Behavior Case", "Open Date", LocalDateTime.now().minusDays(1).format(_dateFormat));
         setFormElement(Locator.name("Id"), animalId1);
@@ -2386,9 +2377,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         waitForText("The field: Id is required");
 
         // Set case problem
-        problem = _helper.getExt4FieldForFormSection("Behavior Case", "Problem Area");
-        problem.clickTrigger();
-        problem.setValue("Behavioral");
+        setBoundFieldValue("Behavior Case", "Problem Area", "Behavioral");
 
         setBoundFieldValue("Behavior Assessment", "Remark", "Behavioral case remarks");
         setBoundFieldValue("Behavior Case", "Open Date", LocalDateTime.now().minusDays(31).format(_dateFormat));
@@ -2457,7 +2446,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         activeCase.link(0, "caseCheck").click();
         switchToWindow(2);
 
-        waitForText(animalId1);
+        waitForText(WAIT_FOR_PAGE, animalId1);
         waitForValidationToClear("Id is required");
         setBoundFieldValue("Behavior Assessment", "Remark", "Closing the case");
         waitForValidationToClear("Subjective: WARN: Must enter at least one comment");
