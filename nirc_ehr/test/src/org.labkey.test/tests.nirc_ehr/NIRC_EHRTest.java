@@ -674,8 +674,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         String arrivedAnimal = "30905";
         LocalDateTime now = LocalDateTime.now();
 
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Arrivals"));
+        openDataEntryForm("Arrivals");
         _helper.lockForm();
 
         Ext4GridRef arrivals = _helper.getExt4GridForFormSection("Arrivals");
@@ -739,8 +738,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         departure.addRow(Map.of("Id", rearrivedAnimal, "date", now.minusDays(2), "destination", "Oregon NPRC", "performedby", 1004));
         departure.execute(getApiHelper().getConnection(), getContainerPath());
 
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Rearrivals"));
+        openDataEntryForm("Rearrivals");
         _helper.lockForm();
 
         Ext4GridRef rearrivals = _helper.getExt4GridForFormSection("Rearrivals");
@@ -791,8 +789,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         String bornAnimal = "80801";
         LocalDateTime now = LocalDateTime.now();
 
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Birth"));
+        openDataEntryForm("Birth");
         _helper.lockForm();
 
         Ext4GridRef births = _helper.getExt4GridForFormSection("Births");
@@ -828,8 +825,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
     {
         String animalId = "TEST4551032";
 
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Clinical Cases"));
+        openDataEntryForm("Clinical Cases");
 
         //Fill out Clinical Case section with Id, Date, Open Remark
         Ext4FieldRef problem = _helper.getExt4FieldForFormSection("Clinical Case", "Problem Area");
@@ -919,11 +915,11 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
 
         waitForText(animalId);
         waitForValidationToClear("Id is required");
-        _helper.setDataEntryField("s", "Closing the case");
+        setBoundFieldValue("Clinical Remarks", "Subjective", "Closing the case");
         waitForValidationToClear("Subjective: WARN: Must enter at least one comment");
         waitAndClick(Ext4Helper.Locators.ext4Button("Edit"));
         setBoundFieldValue("Clinical Case", "Close Date", LocalDateTime.now().format(_dateFormat));
-        _helper.setDataEntryField("closeRemark", "Case closed.");
+        setBoundFieldValue("Clinical Case", "Close Remark", "Case closed.");
 
         submitForm("Submit Final", "Finalize");
 
@@ -940,8 +936,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
     public void testBulkClinicalEntry()
     {
         String animalId = "44443";
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Bulk Clinical Entry"));
+        openDataEntryForm("Bulk Clinical Entry");
 
         Ext4GridRef observationOrders = _helper.getExt4GridForFormSection("Observation Orders");
         _helper.addRecordToGrid(observationOrders);
@@ -1051,8 +1046,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         // opens the form for one animal and passes that taskid to the server, which must still confine the
         // entry to the animal the form was opened for.
         log("Ordering the same observation for two animals in one submission");
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Bulk Clinical Entry"));
+        openDataEntryForm("Bulk Clinical Entry");
 
         Ext4GridRef observationOrders = _helper.getExt4GridForFormSection("Observation Orders");
         addObservationOrderRow(observationOrders, sharedOrderAnimalId);
@@ -1586,8 +1580,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
     private void orderSharedCategoryObservations(String animalId, int count)
     {
         int ordersBefore = getObservationOrders(animalId).size();
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Bulk Clinical Entry"));
+        openDataEntryForm("Bulk Clinical Entry");
         Ext4GridRef observationOrders = _helper.getExt4GridForFormSection("Observation Orders");
         for (int i = 0; i < count; i++)
             addObservationOrderRow(observationOrders, animalId);
@@ -1714,16 +1707,14 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
     private void submitForReviewToVet(boolean waitForPage)
     {
         waitForFormValidationToClear();
-        clickEnabledDataEntryButton("Submit for Review");
-        Window<?> submitForReview = new Window<>("Submit For Review", getDriver());
+        Window<?> submitForReview = clickDataEntryButtonForWindow("Submit for Review", "Submit For Review");
         _ext4Helper.selectComboBoxItem("Assign To:", Ext4Helper.TextMatchTechnique.CONTAINS, NIRC_VET_NAME);
         submitForReview.clickButton("Submit", waitForPage ? getDefaultWaitForPage() : 0);
     }
 
     private void fillClinicalCase(String animalId)
     {
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Clinical Cases"));
+        openDataEntryForm("Clinical Cases");
         Ext4FieldRef problem = _helper.getExt4FieldForFormSection("Clinical Case", "Problem Area");
         problem.clickTrigger();
         problem.setValue("General abnormality");
@@ -1833,8 +1824,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         // Behavior must be stored as a Behavior observation and everything else as Clinical, otherwise the
         // entry drops out of the behavior views (study.behaviorObservations filters on type = 'Behavior').
         log("Entering an uncategorized and a Behavior-categorized observation type on the Observations form");
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Observations"));
+        openDataEntryForm("Observations");
 
         Ext4GridRef observations = _helper.getExt4GridForFormSection("Observations");
         addObservationRow(observations, animalId, UNCATEGORIZED_OBS_TYPE, "3 cm mass on left arm");
@@ -1871,8 +1861,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
     public void testObservationBulkEdit()
     {
         log("Verifying the bulk edit Observation/Score editor follows the selected Category");
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Bulk Clinical Entry"));
+        openDataEntryForm("Bulk Clinical Entry");
 
         Ext4GridRef observations = _helper.getExt4GridForFormSection("Observations");
         _helper.addRecordToGrid(observations);
@@ -2020,8 +2009,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
 
         log("Go to EHR page > Enter Data > Death/Necropsy");
         impersonate(NIRC_BASIC_SUBMITTER);
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Death/Necropsy"));
+        openDataEntryForm("Death/Necropsy");
 
         waitForElement(Locator.name("Id"));
         setFormElement(Locator.name("Id"), departedAnimalId);
@@ -2071,10 +2059,9 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         _helper.addRecordToGrid(tissueDisposition);
         tissueDisposition.setGridCell(1, "necropsyDispositionCode", "Frozen");
         tissueDisposition.setGridCell(1, "necropsyTissue", "Pancreas");
-        clickEnabledDataEntryButton("Submit Necropsy for Review");
+        Window<?> submitForReview = clickDataEntryButtonForWindow("Submit Necropsy for Review", "Submit For Review");
 
         log("Assigning the reviewer");
-        Window<?> submitForReview = new Window<>("Submit For Review", getDriver());
 
         // Make sure to find the element in submitForReview window.
         waitForElement(Locator.tagWithNameContaining("input", "assignedTo"));
@@ -2205,8 +2192,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         impersonate(NIRC_FULL_SUBMITTER_VET_TECH);
 
         //Navigate to Enter Data > Clinical Cases
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Clinical Cases"));
+        openDataEntryForm("Clinical Cases");
 
         //Fill out Clinical Case section with Id, Date, Open Remark
         Ext4FieldRef problem = _helper.getExt4FieldForFormSection("Clinical Case", "Problem Area");
@@ -2291,7 +2277,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         //Fill out Close Date
         waitForText(animalId);
         waitForValidationToClear("Id is required");
-        _helper.setDataEntryField("s", "Closing the case");
+        setBoundFieldValue("Clinical Remarks", "Subjective", "Closing the case");
         waitForValidationToClear("Subjective: WARN: Must enter at least one comment");
 
         waitForElement(Ext4Helper.Locators.ext4Button("Edit"));
@@ -2303,7 +2289,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
 
         // Verify close remark required
         waitForText("Close remark required when closing a case.");
-        _helper.setDataEntryField("closeRemark", "Case closed.");
+        setBoundFieldValue("Clinical Case", "Close Remark", "Case closed.");
 
         //'Submit Final'
         submitForm("Submit Final", "Finalize Form");
@@ -2362,8 +2348,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         String drug1 = "Aluminum Hydroxide";
 
         log("Adding behavioral case for " + animalId1);
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Behavioral Cases"));
+        openDataEntryForm("Behavioral Cases");
         waitForText("The field: Id is required");
         Ext4FieldRef problem = _helper.getExt4FieldForFormSection("Behavior Case", "Problem Area");
         problem.clickTrigger();
@@ -2397,8 +2382,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         submitForm("Submit Final", "Finalize");
 
         log("Adding behavioral case 31 days old for " + animalId2);
-        EnterDataPage.beginAt(this, getContainerPath());
-        waitAndClickAndWait(Locator.linkWithText("Behavioral Cases"));
+        openDataEntryForm("Behavioral Cases");
         waitForText("The field: Id is required");
 
         // Set case problem
@@ -2475,14 +2459,14 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
 
         waitForText(animalId1);
         waitForValidationToClear("Id is required");
-        _helper.setDataEntryField("remark", "Closing the case");
+        setBoundFieldValue("Behavior Assessment", "Remark", "Closing the case");
         waitForValidationToClear("Subjective: WARN: Must enter at least one comment");
         waitAndClick(Ext4Helper.Locators.ext4Button("Edit"));
 
         // Verify close remark required
         setBoundFieldValue("Behavior Case", "Close Date", LocalDateTime.now().format(_dateFormat));
         waitForText("Close remark required when closing a case.");
-        _helper.setDataEntryField("closeRemark", "Case closed.");
+        setBoundFieldValue("Behavior Case", "Close Remark", "Case closed.");
 
         submitForm("Submit Final", "Finalize");
 
