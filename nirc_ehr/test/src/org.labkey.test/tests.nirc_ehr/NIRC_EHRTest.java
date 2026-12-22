@@ -149,8 +149,6 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
     private final Object[] weightData1 = {getExpectedAnimalIDCasing("TESTSUBJECT1"), EHRClientAPIHelper.DATE_SUBSTITUTION, null, null, "12", EHRQCState.IN_PROGRESS.label, null, null, "_recordID", 1004};
 
     DateTimeFormatter _dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private static final String BOUND_VALUE_SCRIPT = "var form = this.up('form'); var rec = form && form.getBoundRecord ? form.getBoundRecord() : null;" +
-            "var v = rec ? rec.get(this.name) : null; return Ext4.isDate(v) ? Ext4.Date.format(v, 'Y-m-d') : (v == null ? null : String(v));";
 
     @BeforeClass
     public static void setupProject() throws Exception
@@ -2693,27 +2691,6 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
         waitFor(orchardFile::exists, WAIT_FOR_PAGE);
         Assert.assertTrue("Edited animal is not present in the orchard file",
                 TestFileUtils.getFileContents(orchardFile).contains(animalId));
-    }
-
-    // DataBind copies a field into its record 100 ms after a change, and a validation response landing in between writes the record's old value back, so set it until the record keeps it
-    private void setBoundFieldValue(String section, String fieldLabel, String value)
-    {
-        Ext4FieldRef field = _helper.getExt4FieldForFormSection(section, fieldLabel);
-        Assert.assertNotNull("No '" + fieldLabel + "' field in section '" + section + "'", field);
-        waitFor(() -> {
-            waitForFormValidationToSettle();
-            if (value.equals(field.getFnEval(BOUND_VALUE_SCRIPT)))
-                return true;
-            field.setValue(value);
-            return false;
-        }, "'" + fieldLabel + "' in '" + section + "' did not keep its value: " + value, WAIT_FOR_JAVASCRIPT);
-    }
-
-    // The form disables its submit buttons while validation is in flight, and a click on a disabled Ext button is silently dropped
-    private void clickEnabledDataEntryButton(String text)
-    {
-        waitForFormValidationToSettle();
-        waitAndClick(Ext4Helper.Locators.ext4Button(text).withClass("ehr-dataentrybtn").withoutClass("x4-item-disabled"));
     }
 
     private void submitForm(String buttonText, String windowTitle)
