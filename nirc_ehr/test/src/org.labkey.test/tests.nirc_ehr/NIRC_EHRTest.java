@@ -1733,6 +1733,7 @@ public class NIRC_EHRTest extends AbstractGenericEHRTest
     private void fillScheduledObservations()
     {
         Ext4GridRef observation = _helper.getExt4GridForFormSection("Observations");
+        waitFor(() -> observation.getRowCount() > 0, "Scheduled observations did not load", WAIT_FOR_PAGE);
         int rowCount = observation.getRowCount();
         for (int row = 1; row <= rowCount; row++)
         {
