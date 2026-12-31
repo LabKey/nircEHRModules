@@ -55,6 +55,7 @@ import org.labkey.nirc_ehr.history.*;
 import org.labkey.nirc_ehr.notification.NIRCClinicalMoveNotification;
 import org.labkey.nirc_ehr.notification.NIRCDataValidationNotification;
 import org.labkey.nirc_ehr.notification.NIRCDeathNotification;
+import org.labkey.nirc_ehr.notification.NIRCNotificationTestCase;
 import org.labkey.nirc_ehr.notification.NIRCPregnancyOutcomeNotification;
 import org.labkey.nirc_ehr.notification.NIRCProcedureOverdueNotification;
 import org.labkey.nirc_ehr.query.NIRC_EHRUserSchema;
@@ -65,6 +66,7 @@ import java.io.File;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 public class NIRC_EHRModule extends ExtendedSimpleModule
 {
@@ -250,6 +252,12 @@ public class NIRC_EHRModule extends ExtendedSimpleModule
                 return new NIRC_EHRUserSchema(NIRC_EHRSchema.NAME, null, schema.getUser(), schema.getContainer(), NIRC_EHRSchema.get_instance().getSchema());
             }
         });
+    }
+
+    @Override
+    public @NotNull Set<Class<?>> getIntegrationTests()
+    {
+        return Set.of(NIRCNotificationTestCase.class);
     }
 
     @Override
