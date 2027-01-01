@@ -19,48 +19,44 @@ import jakarta.annotation.Nullable;
 import org.labkey.api.data.Container;
 import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.settings.LookAndFeelProperties;
-import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.util.DOM.Renderable;
+import org.labkey.api.util.DOM._Attributes;
 import org.labkey.api.view.ActionURL;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+import static org.labkey.api.util.DOM.Attribute.style;
+import static org.labkey.api.util.DOM.B;
+import static org.labkey.api.util.DOM.TD;
+import static org.labkey.api.util.DOM.TH;
+import static org.labkey.api.util.DOM.at;
+
 public class NotificationHelper
 {
     private static final String NOTIFICATION_GRID_TD_STYLE = "padding: 5px; vertical-align: top; border: 1px solid #000000;";
 
-    public static String getNotificationGridCell(Container c, String value, @Nullable String additionalStyle, boolean isHeader, boolean isId, boolean unsafePassThru)
+    public static Renderable getNotificationGridCell(Container c, String value, @Nullable String additionalStyle, boolean isHeader, boolean isId)
     {
-        String formattedValue = PageFlowUtil.filter(value);
-        if (unsafePassThru)
-        {
-            formattedValue = value;
-        }
-
+        Object content = value;
         if (isId && null != value)
         {
             ActionURL idUrl = new ActionURL("ehr", "participantView", c).addParameter("participantId", value);
-            formattedValue = EmailLinks.link(value, idUrl).toString();
+            content = EmailLinks.link(value, idUrl);
         }
 
-        if (isHeader)
-        {
-            return "<th style=\"" + NOTIFICATION_GRID_TD_STYLE + (additionalStyle == null ? "" : additionalStyle) + "\"><b>" + formattedValue + "</b></th>";
-        }
-        else
-        {
-            return "<td style=\"" + NOTIFICATION_GRID_TD_STYLE + (additionalStyle == null ? "" : additionalStyle) + "\">" + formattedValue + "</td>";
-        }
+        _Attributes attrs = at(style, NOTIFICATION_GRID_TD_STYLE + (additionalStyle == null ? "" : additionalStyle));
+        return isHeader ? TH(attrs, B(content)) : TD(attrs, content);
     }
 
-    public static String getNotificationGridCell(Container c, String value)
+    public static Renderable getNotificationGridCell(Container c, String value)
     {
-        return getNotificationGridCell(c, value, null, false, false, false);
+        return getNotificationGridCell(c, value, null, false, false);
     }
 
-    public static String getNotificationGridCellHeader(Container c, String value)
+    public static Renderable getNotificationGridCellHeader(Container c, String value)
     {
-        return getNotificationGridCell(c, value, null, true, false, false);
+        return getNotificationGridCell(c, value, null, true, false);
     }
 
     public static String getFormattedDate(Container c, Date date)
